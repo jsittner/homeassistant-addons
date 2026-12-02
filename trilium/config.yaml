@@ -1,6 +1,6 @@
 ---
 name: Trilium Notes
-version: v0.104.1-mcp1
+version: v0.104.1.1
 upstream: v0.104.1
 slug: trilium
 description: Trilium Notes is a hierarchical note taking application with focus on building large personal knowledge bases.
