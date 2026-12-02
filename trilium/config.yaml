@@ -1,6 +1,6 @@
 ---
 name: Trilium Notes
-version: v0.104.1
+version: v0.104.1-mcp1
 upstream: v0.104.1
 slug: trilium
 description: Trilium Notes is a hierarchical note taking application with focus on building large personal knowledge bases.
@@ -40,4 +40,13 @@ build:
     TRILIUM_IMAGE: "triliumnext/trilium:0.104.1"
 
 webui: http://[HOST]:[PORT:8080]
+
+options:
+  mcp_enabled: false
+  mcp_etapi_token: ""
+  mcp_permissions: "READ;WRITE"
+schema:
+  mcp_enabled: bool
+  mcp_etapi_token: password
+  mcp_permissions: list(READ;WRITE|READ)
 

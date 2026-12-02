@@ -52,5 +52,28 @@ for i in $(seq 1 30); do
   echo "Waiting... ($i/30)"
 done
 
+# --- Optional MCP server (internal only: http://<hostname>:8765/mcp) ---
+OPTS=/data/options.json
+if [ -f "$OPTS" ] && [ "$(jq -r '.mcp_enabled // false' "$OPTS")" = "true" ]; then
+  MCP_TOKEN="$(jq -r '.mcp_etapi_token // ""' "$OPTS")"
+  if [ -z "$MCP_TOKEN" ]; then
+    echo "WARNING: mcp_enabled is true but mcp_etapi_token is empty; MCP not started"
+  else
+    export TRILIUM_API_URL="http://127.0.0.1:8081/etapi"
+    export TRILIUM_API_TOKEN="$MCP_TOKEN"
+    export PERMISSIONS="$(jq -r '.mcp_permissions // "READ;WRITE"' "$OPTS")"
+    echo "Starting MCP gateway on :8765/mcp (permissions: $PERMISSIONS)"
+    (
+      while true; do
+        supergateway --stdio "triliumnext-mcp" \
+          --outputTransport streamableHttp --stateful --sessionTimeout 600000 \
+          --port 8765 --streamableHttpPath /mcp --healthEndpoint /healthz || true
+        echo "MCP gateway exited; restarting in 5s"
+        sleep 5
+      done
+    ) &
+  fi
+fi
+
 echo "Starting nginx (listening on :8099 for ingress and :8080 for direct access)..."
 exec nginx -g "daemon off;"
