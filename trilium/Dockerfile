@@ -12,6 +12,8 @@ ARG SUPERGATEWAY_VERSION=4.4.0
 RUN (command -v npm >/dev/null 2>&1 || apk --no-cache add npm) \
  && npm install -g --omit=dev "triliumnext-mcp@${TRILIUMNEXT_MCP_VERSION}" "supergateway@${SUPERGATEWAY_VERSION}" \
  && npm cache clean --force
+COPY build/strip-mcp-schema.mjs /tmp/strip-mcp-schema.mjs
+RUN node /tmp/strip-mcp-schema.mjs && rm /tmp/strip-mcp-schema.mjs
 
 # Remove existing nginx config from base image
 RUN rm -rf /etc/nginx/nginx.conf /etc/nginx/http.d/*
