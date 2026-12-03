@@ -1,7 +1,7 @@
 ---
 name: Trilium Notes
-version: v0.104.1.2
-upstream: v0.104.1
+version: v0.108.0
+upstream: v0.108.0
 slug: trilium
 description: Trilium Notes is a hierarchical note taking application with focus on building large personal knowledge bases.
 arch:
@@ -37,7 +37,7 @@ ports_description:
 build:
   dockerfile: Dockerfile
   args:
-    TRILIUM_IMAGE: "triliumnext/trilium:0.104.1"
+    TRILIUM_IMAGE: "ghcr.io/triliumnext/trilium:v0.108.0"
 
 webui: http://[HOST]:[PORT:8080]
 

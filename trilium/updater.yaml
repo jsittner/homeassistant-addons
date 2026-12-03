@@ -1,9 +1,9 @@
 ---
 name: Trilium Notes
 github_fulltag: true
-last_update: 07-28-2026
+last_update: 12-03-2026
 repository: jsittner/homeassistant-addons
 slug: trilium
 source: github
 upstream_repo: triliumnext/trilium
-upstream_version: 0.104.1
+upstream_version: 0.108.0

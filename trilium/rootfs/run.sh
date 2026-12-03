@@ -24,7 +24,11 @@ elif [ -x /docker-entrypoint.sh ]; then
   echo "Using /docker-entrypoint.sh"
   /docker-entrypoint.sh &
 else
-  if command -v node > /dev/null 2>&1 && [ -f /usr/src/app/main.cjs ]; then
+  if command -v node > /dev/null 2>&1 && [ -f /usr/src/app/main.mjs ]; then
+    echo "Using node /usr/src/app/main.mjs"
+    cd /usr/src/app
+    node main.mjs &
+  elif command -v node > /dev/null 2>&1 && [ -f /usr/src/app/main.cjs ]; then
     echo "Using node /usr/src/app/main.cjs"
     cd /usr/src/app
     node main.cjs &
