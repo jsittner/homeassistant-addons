@@ -1,0 +1,48 @@
+diff --git a/trilium/Dockerfile b/trilium/Dockerfile
+index c6ffc8d..10699cd 100644
+--- a/trilium/Dockerfile
++++ b/trilium/Dockerfile
+@@ -12,6 +12,8 @@ ARG SUPERGATEWAY_VERSION=4.4.0
+ RUN (command -v npm >/dev/null 2>&1 || apk --no-cache add npm) \
+  && npm install -g --omit=dev "triliumnext-mcp@${TRILIUMNEXT_MCP_VERSION}" "supergateway@${SUPERGATEWAY_VERSION}" \
+  && npm cache clean --force
++COPY build/strip-mcp-schema.mjs /tmp/strip-mcp-schema.mjs
++RUN node /tmp/strip-mcp-schema.mjs && rm /tmp/strip-mcp-schema.mjs
+ 
+ # Remove existing nginx config from base image
+ RUN rm -rf /etc/nginx/nginx.conf /etc/nginx/http.d/*
+diff --git a/trilium/build/strip-mcp-schema.mjs b/trilium/build/strip-mcp-schema.mjs
+new file mode 100644
+index 0000000..0c192d1
+--- /dev/null
++++ b/trilium/build/strip-mcp-schema.mjs
+@@ -0,0 +1,17 @@
++// Remove the JSON Schema `dependencies` block from triliumnext-mcp's
++// manage_attributes tool. HA's MCP client rejects that keyword. The block only
++// enforced attribute counts per operation; the server still validates them.
++import { readFileSync, writeFileSync } from "node:fs";
++import { execSync } from "node:child_process";
++
++const root = execSync("npm root -g").toString().trim();
++const file = `${root}/triliumnext-mcp/build/modules/toolDefinitions.js`;
++const src = readFileSync(file, "utf8");
++const re = /,\s*dependencies:\s*\{\s*operation:\s*\{\s*oneOf:\s*\[[\s\S]*?\]\s*\}\s*\}/;
++if (!re.test(src)) {
++  if (!src.includes("dependencies:")) { console.log("no dependencies block; nothing to strip"); process.exit(0); }
++  console.error("dependencies block found but pattern did not match; update strip-mcp-schema.mjs");
++  process.exit(1);
++}
++writeFileSync(file, src.replace(re, ""));
++console.log("stripped dependencies block from manage_attributes schema");
+diff --git a/trilium/config.yaml b/trilium/config.yaml
+index cc0fb62..f618098 100644
+--- a/trilium/config.yaml
++++ b/trilium/config.yaml
+@@ -1,6 +1,6 @@
+ ---
+ name: Trilium Notes
+-version: v0.104.1.1
++version: v0.104.1.2
+ upstream: v0.104.1
+ slug: trilium
+ description: Trilium Notes is a hierarchical note taking application with focus on building large personal knowledge bases.
